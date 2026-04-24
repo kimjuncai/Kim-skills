@@ -1,6 +1,10 @@
-# Audit + Fix Design System Combo
+# Kim-skills
 
-This repository packages two related Codex skills for Figma design-system review work:
+Agent skills, Codex skills, and Figma-oriented workflows.
+
+## Audit + Fix Design System Combo
+
+This repository currently packages two related Codex skills for Figma design-system review work:
 
 - `audit-design-system`
 - `fix-design-system-finding`
