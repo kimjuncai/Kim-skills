@@ -1,115 +1,119 @@
 # Kim-skills
 
-Agent skills, Codex skills, and Figma-oriented workflows.
+用于沉淀 Agent skills、Codex skills 与面向 Figma 的工作流。
 
 ## Audit + Fix Design System Combo
 
-This repository currently packages two related Codex skills for Figma design-system review work:
+这个仓库当前包含两份彼此相关的 Codex skill，用于 Figma 设计系统审计与修复工作：
 
 - `audit-design-system`
 - `fix-design-system-finding`
 
-At the moment, the fix workflow is guided by Bee design system guidance. That means the combo can be described as generally useful for design-system audit and repair, but the current fix behavior is evaluated against Bee as the default source of truth.
+目前，fix 工作流默认使用 Bee design system guidance。也就是说，这个 combo 可以被描述为一个通用的设计系统审计与修复流程，但当前实际的 fix 判断与修复标准，默认是以 Bee 为 source of truth。
 
-Together they support a simple workflow:
+整体流程如下：
 
-1. inspect a Figma screen or component against design-system expectations
-2. report clear findings with evidence and priority
-3. apply targeted fixes for the approved findings
-4. re-check the result when needed
+1. 根据设计系统预期检查 Figma 页面或组件
+2. 输出清晰、可排序的 findings，并附上证据与优先级
+3. 对已确认的 findings 执行定向修复
+4. 在需要时进行复查
+
+## How To Use
+
+### Prompt Format
+
+使用下面这条 prompt format：
+
+`Use Audit Design System [audit-design-system] and Fix Design System Finding on this Figma link: <FIGMA_URL>`
+
+这条 prompt 的目标是：先根据目标设计系统对 Figma 进行审计，输出高信号的 findings，再在不扩展成无关 redesign 的前提下，修复被批准的 findings。
+
+你也可以拆成两步来用：
+
+1. `Audit this Figma link with [audit-design-system]: <FIGMA_URL>`
+2. `Fix the approved findings with [fix-design-system-finding]: <FIGMA_URL>`
+
+### 输入内容
+
+建议提供：
+
+- Figma link
+- 目标 screen、frame 或 node（如果有）
+- 已知的 design system source of truth
+- 可选的关注点，例如 spacing、typography、component usage、accessibility 或 mobile layout
+
+### 输出预期
+
+对于 audit：
+
+- 简洁总结
+- 按优先级排序的 findings
+- 与具体 node 或模式关联的证据
+- 推荐的下一步动作
+
+对于 fix：
+
+- 修改了什么
+- 解决了哪些 findings
+- 还有哪些内容尚未关闭
 
 ## What These Skills Target
 
-This combo is meant for teams working with:
+这个 combo 适合以下场景：
 
-- Figma screens that should follow an existing design system
-- shared libraries, tokens, and component usage rules
-- audit-and-repair workflows between design and engineering
+- 需要遵循某个既有设计系统的 Figma 页面
+- 涉及共享 library、tokens 与 component usage rules 的工作
+- 设计与工程之间的 audit-and-repair 协作流程
 
-It is especially useful when a prompt starts from a Figma URL and the goal is not just to "review the design" but to make the review actionable and repairable.
+它尤其适合从 Figma URL 出发、目标不是泛泛“看一下设计”，而是要把 review 变成可执行、可修复结果的任务。
 
 ## Included Skills
 
 ### `audit-design-system`
 
-Use this skill to inspect a Figma screen, flow, or component and identify design-system issues such as:
+这个 skill 用于检查 Figma screen、flow 或 component 与目标设计系统之间的偏差，例如：
 
-- detached or local-only components where library instances are expected
-- token drift in color, spacing, radius, or typography
-- inconsistent layout structure
-- missing states, accessibility concerns, or hierarchy issues
+- 应该使用 library instances 的地方却出现 detached 或 local-only components
+- color、spacing、radius 或 typography 上的 token drift
+- layout structure 不一致
+- 缺失状态、可访问性问题或层级问题
 
-Primary output:
+主要输出：
 
-- a structured list of findings
-- severity, impact, and evidence
-- a recommended fix path
+- 结构化 findings 列表
+- severity、impact 与 evidence
+- 推荐的修复路径
 
 ### `fix-design-system-finding`
 
-Use this skill after the audit step to resolve selected findings in the Figma file or to produce a fix plan for implementation.
+这个 skill 用于在 audit 之后，对选定 findings 进行修复，或者为后续实现生成 fix plan。
 
-Current default scope:
+当前默认作用域：
 
-- uses Bee design system guidance during the fix step
-- evaluates fixes against Bee patterns, constraints, and expected structure
-- should be treated as Bee-guided unless a different guidance layer is explicitly substituted
+- fix 步骤默认使用 Bee design system guidance
+- 修复会依据 Bee 的 patterns、constraints 与 expected structure 来判断
+- 除非显式替换 guidance layer，否则应将其视为 Bee-guided workflow
 
-Primary output:
+主要输出：
 
-- fixes grouped by finding
-- updated structure aligned to design-system usage
-- notes about tradeoffs, blockers, or anything still needing manual review
-
-## Recommended Combo Prompt
-
-Use Audit Design System [audit-design-system] and Fix Design System Finding on this Figma link: `<FIGMA_URL>`. Audit the target against the intended design system, report the highest-signal findings, then fix the approved findings without expanding into unrelated redesign work.
-
-You can also split the flow into two passes:
-
-1. `Audit this Figma link with [audit-design-system]: <FIGMA_URL>`
-2. `Fix the approved findings with [fix-design-system-finding]: <FIGMA_URL>`
-
-## How To Use
-
-### Input
-
-Provide:
-
-- a Figma link
-- the target screen, frame, or node if relevant
-- any known design-system source of truth
-- optional focus areas such as spacing, typography, component usage, accessibility, or mobile layout
-
-### Output Expectations
-
-For audits:
-
-- concise summary
-- prioritized findings
-- evidence tied to specific nodes or patterns
-- recommended next steps
-
-For fixes:
-
-- what was changed
-- which findings were addressed
-- what remains open
+- 按 finding 分组的修复结果
+- 更贴近设计系统的更新后结构
+- 仍需人工确认的 tradeoff、blocker 或未决事项
 
 ## Fix Constraints
 
-The fix step is intentionally narrow. By default it should not expand into unrelated redesign or system-authoring work.
+fix 步骤的范围是刻意收窄的。默认情况下，它不应扩展成无关的 redesign 或 design-system authoring 工作。
 
-Out of scope unless explicitly requested:
+除非被明确要求，否则以下内容不在范围内：
 
-- creating brand-new design-system components or component sets
-- redefining the source library architecture
-- inventing new tokens, naming schemes, or governance rules
-- broad visual redesign of the screen
-- product requirement changes unrelated to the findings
-- rewriting healthy sections just for stylistic consistency
+- 创建全新的 design-system components 或 component sets
+- 重新定义 source library architecture
+- 发明新的 tokens、命名方案或治理规则
+- 对整个页面进行大范围视觉 redesign
+- 与 findings 无关的产品需求变更
+- 仅为了风格统一而重写原本健康的区域
 
-In addition, the current fix scope is not meant to define or invent a new system standard beyond Bee guidance. If a finding requires changing Bee itself, that should be handled as design-system authoring work, not as a normal fix pass.
+另外，当前 fix scope 也不应负责定义或发明超出 Bee guidance 本身的新系统标准。如果某个 finding 的解决方式需要反过来修改 Bee 本身，那么这应该被视为 design-system authoring work，而不是常规 fix pass。
 
 ## Repository Layout
 
@@ -127,7 +131,7 @@ docs/
 
 ## Notes
 
-- These skills are strongest when used with Figma-aware tooling.
-- Audit and fix should stay scoped to real design-system issues, not personal style preferences.
-- The combo works best when the target library, tokens, and intended component set are known.
-- `fix-design-system-finding` currently uses Bee guidance as its default repair standard.
+- 这些 skills 在配合 Figma-aware tooling 时效果最好。
+- Audit 与 fix 应该聚焦于真实的设计系统问题，而不是个人审美偏好。
+- 当目标 library、tokens 与预期 component set 已知时，这个 combo 会更稳定。
+- `fix-design-system-finding` 当前默认以 Bee guidance 作为修复标准。
